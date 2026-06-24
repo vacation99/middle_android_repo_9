@@ -12,6 +12,11 @@ import org.junit.Test
 import ru.yandex.loginapp.LoginScreenState
 import ru.yandex.loginapp.LoginViewModel
 
+private const val VALID_EMAIL = "email@mail.com"
+private const val VALID_PASSWORD = "1234"
+private const val NOT_VALID_EMAIL = "email"
+private const val EMPTY_STRING = ""
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
 
@@ -32,28 +37,27 @@ class LoginViewModelTest {
 
     @Test
     fun `login with email and password empty`() = runTest {
-        viewModel.login("", "")
+        viewModel.login(EMPTY_STRING, EMPTY_STRING)
         Assert.assertEquals(LoginScreenState.EmptyFieldsError, viewModel.state.value)
     }
 
     @Test
     fun `login with email not valid`() = runTest {
-        viewModel.login("email", "1234")
+        viewModel.login(NOT_VALID_EMAIL, VALID_PASSWORD)
         Assert.assertEquals(LoginScreenState.EmailValidationError, viewModel.state.value)
     }
 
     @Test
     fun `login start with loading state`() = runTest {
-        viewModel.login("email@mail.com", "1234")
+        viewModel.login(VALID_EMAIL, VALID_PASSWORD)
         testDispatcher.scheduler.runCurrent()
         Assert.assertEquals(LoginScreenState.Loading, viewModel.state.value)
     }
 
     @Test
     fun `login start with loading state then success state`() = runTest {
-        viewModel.login("email@mail.com", "1234")
-        testDispatcher.scheduler.runCurrent()
-        testDispatcher.scheduler.advanceTimeBy(4000)
+        viewModel.login(VALID_EMAIL, VALID_PASSWORD)
+        testDispatcher.scheduler.advanceUntilIdle()
         Assert.assertEquals(LoginScreenState.Success, viewModel.state.value)
     }
 }
